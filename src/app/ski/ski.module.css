@@ -1,0 +1,357 @@
+.app {
+  background: #eff5fa;
+  color: #112f49;
+  min-height: 100dvh;
+  padding: 0 16px 32px;
+  font:
+    16px/1.45 var(--font-geist-sans, Arial),
+    Arial,
+    sans-serif;
+  --aqua: #006d75;
+  --muted: #45647a;
+}
+.shell {
+  max-width: 920px;
+  margin: auto;
+}
+.row,
+.app button,
+.app nav a,
+.controls,
+.modes,
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+  gap: 2px;
+}
+.app nav {
+  padding: 15px 0;
+}
+.app nav a {
+  font-size: 21px;
+  letter-spacing: -1px;
+  font-weight: 850;
+}
+.app a {
+  color: var(--aqua);
+  font-weight: bold;
+}
+.app button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 6px 11px;
+  border-radius: 14px;
+  color: var(--aqua);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.app button:hover {
+  background: #def0f4;
+}
+.app button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.app h1,
+.app h2 {
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  margin: 5px 0;
+}
+.app h1 {
+  font-size: clamp(30px, 5vw, 49px);
+}
+.app h2 {
+  font-size: 22px;
+}
+.app p {
+  color: var(--muted);
+  margin: 12px 0;
+}
+.app small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.app [role='alert'] {
+  padding: 10px;
+  background: #fff0cd;
+  color: #843502;
+  border-radius: 10px;
+}
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #112f49;
+  color: white;
+}
+.hero > div:first-child {
+  z-index: 1;
+  width: 54%;
+  padding: 32px 0 32px 32px;
+}
+.hero p {
+  color: #caedf7;
+  margin: 10px 0 0;
+}
+.label {
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--aqua);
+}
+.hero .label {
+  color: #78e0dd;
+}
+.art {
+  width: 55%;
+  margin-left: -9%;
+  mask-image: linear-gradient(90deg, transparent, #000 23%);
+}
+.art svg {
+  display: block;
+}
+.modes {
+  margin: 16px 0;
+  gap: 5px;
+  background: #dbe7ef;
+  padding: 5px;
+  border-radius: 20px;
+}
+.modes button {
+  flex: 1;
+  color: #33516a;
+  font-size: 16px;
+}
+.modes button[aria-pressed='true'] {
+  background: white;
+  color: #103254;
+  box-shadow: 0 2px 5px #2344641a;
+}
+.modes small {
+  font-size: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.box,
+.player {
+  background: white;
+  padding: 22px;
+  border: 1px solid #dce7f0;
+  border-radius: 24px;
+  box-shadow: 0 6px 20px #25598808;
+  min-width: 0;
+}
+.box > .row button {
+  flex: 1;
+  padding: 0;
+  max-width: 42px;
+}
+.box > .row button[aria-pressed='true'] {
+  background: #e1f5fa;
+}
+.box > .row button.won {
+  color: #c75909;
+  background: #fff0cf;
+}
+.box > .row button[aria-label^='Week']:not(.won) {
+  color: #7491a6;
+}
+.box > .row + small {
+  text-align: center;
+  margin: 4px auto;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 22px 0;
+}
+.days button {
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 0 4px;
+  font-size: 18px;
+  background: #f3f7fb;
+  color: #173456;
+}
+.days small {
+  font-weight: 500;
+}
+.days span {
+  line-height: 17px;
+  color: #007984;
+}
+.days [aria-current] {
+  box-shadow: inset 0 0 0 2px #f97146;
+}
+.days button[aria-pressed='true'] {
+  background: #103555;
+  color: white;
+}
+.days [aria-pressed='true'] :is(small, span) {
+  color: #afeef3;
+}
+.box .session {
+  font-size: 30px;
+  margin: 10px 0;
+}
+.app button.primary {
+  background: #ff7148;
+  color: #162638;
+  font-size: 17px;
+  width: 100%;
+  min-height: 53px;
+  margin: 16px 0 4px;
+}
+.app button.primary:hover {
+  background: #ff8965;
+}
+.box > button,
+.player > button {
+  margin: auto;
+}
+.app footer {
+  text-align: center;
+  font-size: 12px;
+  margin: 22px auto;
+  color: var(--muted);
+}
+.player {
+  max-width: 520px;
+  margin: auto;
+  text-align: center;
+}
+.player > svg {
+  border-radius: 18px;
+  margin-bottom: 24px;
+}
+.player progress {
+  width: 100%;
+  accent-color: #038485;
+  height: 9px;
+}
+.stage {
+  margin: 12px auto 18px;
+  border-radius: 22px;
+  background: linear-gradient(#cdeef7, #eef9ff);
+  padding: 12px;
+  gap: 0;
+}
+.stage svg {
+  width: 55%;
+  height: auto;
+}
+.clock {
+  font-size: clamp(50px, 10vw, 82px);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.08em;
+}
+.clock small {
+  display: inline;
+  font-size: 0.45em;
+}
+.player p {
+  margin: 9px 0;
+}
+.player button[aria-pressed='true'] {
+  background: #baf1e9;
+}
+.controls {
+  margin: 14px 0;
+}
+.controls button.primary {
+  margin: 0;
+  flex: 1;
+}
+@media (max-width: 740px) {
+  .shell {
+    max-width: 490px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .hero {
+    display: block;
+  }
+  .hero > div:first-child {
+    position: relative;
+    padding: 16px 18px 0;
+    width: 100%;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 7.8vw, 38px);
+  }
+  .hero p {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .art {
+    position: relative;
+    width: 100%;
+    height: clamp(110px, 34vw, 157px);
+    margin: -7px 0 0;
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
+  .art svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    bottom: 0;
+  }
+  .hero .art svg {
+    height: auto;
+    bottom: -5%;
+    transform: scaleY(0.77);
+    transform-origin: bottom;
+  }
+  .hero p {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+  .modes button {
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 0;
+  }
+  .box,
+  .player {
+    padding: 16px;
+  }
+  .days {
+    margin: 12px 0;
+  }
+  .box p {
+    font-size: 14px;
+  }
+  .app h2 {
+    font-size: 20px;
+  }
+  .app {
+    padding: 0 10px 32px;
+  }
+}
+@media (max-width: 480px) {
+  .box .row button {
+    padding-inline: 4px;
+  }
+  .row button {
+    padding-inline: 6px;
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react';
 
@@ -94,6 +95,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({ onWorkoutSelect }) => {
           </h1>
           <p className="text-gray-600">Track your daily workouts</p>
         </div>
+
+        <Link href="/ski" className="mb-5 flex items-center justify-between rounded-2xl bg-slate-900 p-5 text-white shadow-lg">
+          <span><strong className="block text-lg">Road to Austria</strong><span className="text-sm text-cyan-200">8-week family ski challenge</span></span>
+          <span aria-hidden="true" className="text-2xl">⛷ →</span>
+        </Link>
 
         {/* Calendar */}
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">

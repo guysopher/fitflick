@@ -53,6 +53,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   
+  // Never cache private ski-board data across accounts.
+  if (new URL(request.url).pathname.startsWith("/api/ski")) return;
   // Skip non-GET requests
   if (request.method !== 'GET') return;
   
