@@ -329,7 +329,8 @@ function Challenge({ status }: { status: string }) {
                   </p>
                 ) : lesson ? (
                   <p>
-                    Your lesson replaces the workout today. Keep tomorrow light.
+                    Your 17:00 lesson (Israel time) replaces today’s workout.
+                    Tomorrow is a light mobility day.
                   </p>
                 ) : (
                   <>

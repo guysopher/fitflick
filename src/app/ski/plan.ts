@@ -94,11 +94,14 @@ const circuits: Record<string, Move[]> = {
   Mobility: ['ankle', 'heel', 'march', 'hinge', 'glide'],
   Endurance: ['squat', 'step', 'balance', 'glide', 'heel'],
 }
+// Offsets from Jan 3 for the four Wednesday lessons in February.
+const simulatorDays = new Set([3, 10, 17, 24].map((d) => (Date.UTC(2027, 1, d) - start) / DAY))
+
 export function session(i: number) {
   const d = i % 7
   if (d >= 5) return 'Recovery'
-  if (i === 38 || i === 52) return 'Skimulator'
-  if (i === 39 || i === 53) return 'Mobility'
+  if (simulatorDays.has(i)) return 'Skimulator'
+  if (simulatorDays.has(i - 1)) return 'Mobility'
   return ['Stance', 'Balance', 'Turns', 'Mobility', 'Endurance'][d]
 }
 export const days = Array.from({ length: 56 }, (_, i) => i)

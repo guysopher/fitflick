@@ -29,11 +29,13 @@ test('Eight Sunday starts and a separate departure countdown in Israel', () => {
 test('Simulator lessons replace practice and are followed by mobility', () => {
   const lessons = days.filter((i) => session(i) === 'Skimulator')
   assert.deepEqual(
-    lessons.map((i) => dayDate(i).getUTCDate()),
-    [10, 24],
+    lessons.map((i) => dayDate(i).toISOString().slice(0, 10)),
+    ['2027-02-03', '2027-02-10', '2027-02-17', '2027-02-24'],
   )
   for (const i of lessons) {
-    assert.equal(dayDate(i).getUTCMonth(), 1)
+    assert.equal(dayDate(i).getUTCDay(), 3)
+    assert.ok(train.includes(i))
+    for (const mode of modes) assert.deepEqual(routine(i, mode), [])
     assert.equal(session(i + 1), 'Mobility')
   }
 })

@@ -4,7 +4,7 @@ Open `/ski` or choose Road to Austria on the FitFlick calendar. The challenge ru
 
 - Choose Dad or Junior for individual timings. Together uses Junior timing, displays both coaching cues and logs both riders. One shared day is also credited if each rider logs individually. Three completed days earn a weekly badge.
 - Use a clear, nonslip space near a wall. Keep an adult nearby for Junior. Use a small comfortable range, rest as needed and stop for pain. These drills are general conditioning, not treatment for an injury.
-- Each week includes five practice days, with Friday and Saturday off. The two simulator days replace workouts. Optional voice cues use browser speech synthesis. Keep the page visible while training.
+- Each week includes five practice days, with Friday and Saturday off. Skimulator lessons on February 3, 10, 17 and 24 at 17:00 Israel time replace that day’s workout. The following Thursdays are light mobility days. There are 36 guided workouts and four lessons, for 40 sessions per rider. Optional voice cues use browser speech synthesis. Keep the page visible while training.
 - Guests save on this browser only. For shared progress, sign in first. Under **Family board**, copy a private family link and open it on the partner's device. Anyone holding the link can view and log both tracks. **Disable all links** revokes access. Guest scores stay separate.
 - Account mode uses existing users and user_achievements tables. No migration or external speech key is needed by this feature. FitFlick's other routes still require the usual environment configuration.
 
