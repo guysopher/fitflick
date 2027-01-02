@@ -355,3 +355,109 @@
     padding-inline: 6px;
   }
 }
+.app {
+  background: linear-gradient(#d8eff5, #f3f7fb 520px);
+}
+.hero {
+  background: linear-gradient(120deg, #092942, #174565);
+  border-radius: 26px 26px 0 0;
+}
+.trail {
+  background: #fff;
+  padding: 14px 22px;
+  border-radius: 0 0 24px 24px;
+  font-size: 14px;
+}
+.track {
+  display: flex;
+  gap: 4px;
+  margin: 7px 0;
+}
+.track span {
+  background: #deedf2;
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 1;
+}
+.track i {
+  display: block;
+  height: 7px;
+  background: #008581;
+}
+.modes {
+  background: #cedfe9;
+}
+.modes button[aria-pressed='true'] {
+  background: #123551;
+  color: white;
+}
+.modes button[aria-pressed='true'] small {
+  color: #a8ede7;
+}
+.box p.mission {
+  font-size: 16px;
+  color: #123551;
+  font-weight: 550;
+}
+.details {
+  border-top: 1px dashed #c7dbe4;
+  margin-top: 14px;
+  padding-top: 12px;
+  color: var(--aqua);
+  font-size: 14px;
+}
+.details summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: #0b5664;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+.player .stage {
+  margin: 6px auto 12px;
+}
+.player .clock {
+  font-size: clamp(60px, 16vw, 90px);
+}
+.player strong {
+  color: var(--aqua);
+}
+.controls {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0;
+  background: white;
+}
+@media (max-width: 740px) {
+  .trail {
+    padding: 10px 16px;
+  }
+  .modes {
+    margin: 10px 0;
+  }
+  .hero .art svg {
+    bottom: 0;
+    transform: scaleY(0.82);
+  }
+  .hero .art {
+    height: 42vw;
+    max-height: 202px;
+  }
+}
+.drill {
+  padding: 12px 0 2px;
+  border-bottom: 1px solid #e2edf2;
+}
+.drill svg {
+  margin: auto;
+  border-radius: 18px;
+  background: #edf8fb;
+}

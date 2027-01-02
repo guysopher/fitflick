@@ -80,3 +80,35 @@ test('Together counts the intersection of both riders, including separate logs',
     assert.equal(validMark(item), false)
   assert.equal(validMark('Junior-38'), true)
 })
+
+test('Eight skill circuits, easier lesson weeks and room to recover', () => {
+  const sundays = days.filter((day) => day % 7 === 0)
+  const skills = sundays.map((day) =>
+    routine(day, 'Junior')
+      .slice(3, -1)
+      .filter((step) => !step.rest)
+      .map((step) => step.move)
+      .join(','),
+  )
+  assert.equal(new Set(skills).size, 8)
+  for (const day of train) {
+    if (session(day) === 'Skimulator') continue
+    for (const mode of modes) {
+      const steps = routine(day, mode)
+      const seconds = steps.reduce((sum, step) => sum + step.seconds, 0)
+      assert.ok(seconds >= 600 && seconds <= 900)
+      for (const step of steps.slice(3, -1)) {
+        if (step.rest) assert.ok(step.seconds >= 20)
+        else {
+          if (mode !== 'Dad') assert.ok(step.seconds <= 30)
+          if (
+            day >= 49 ||
+            session(day + 1) === 'Skimulator' ||
+            session(day - 1) === 'Skimulator'
+          )
+            assert.ok(step.seconds <= 25)
+        }
+      }
+    }
+  }
+})

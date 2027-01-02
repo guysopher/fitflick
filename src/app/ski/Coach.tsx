@@ -1,6 +1,6 @@
 import type { Move } from './plan'
 
-// Two key poses for each drill. Feet stay planted for weight shifts and squats.
+// Mirror the standing leg so the rider can follow the coach face to face.
 export default function Coach({
   move,
   side,
@@ -10,12 +10,33 @@ export default function Coach({
   side?: string
   active: boolean
 }) {
+  const hold = move === 'hold'
+  if (hold) move = 'squat'
   const single = move === 'reach' || move === 'balance'
-  const walk = move === 'march' || move === 'easy'
+  const walk = move === 'march' || move === 'brace' || move === 'easy'
   const lean = move === 'hinge'
   const profile = lean || move === 'squat' || move === 'ankle'
-  const frames = [0, 1].map((n) => {
-    const sign = n ? 1 : -1
+  const shift = move === 'glide' || move === 'freeze'
+  const beats =
+    move === 'step'
+      ? [0, 1, 2, 1, 0]
+      : walk
+        ? [-1, 0, 1, 0, -1]
+        : move === 'freeze'
+          ? [-1, -1, 0, 1, 1, 0, -1]
+          : hold
+            ? [0, 1, 1, 1, 0]
+            : [0, 1, 0]
+  const duration =
+    move === 'brace'
+      ? '3s'
+      : walk
+        ? '2s'
+        : hold || move === 'freeze'
+          ? '6s'
+          : '4s'
+  const frames = beats.map((n) => {
+    const sign = walk ? n : n ? 1 : -1
     const x = profile
       ? 100 - (lean ? 14 : move === 'squat' ? 18 : 0) * n
       : 100 +
@@ -23,10 +44,10 @@ export default function Coach({
           ? side === 'Stand on left'
             ? 14
             : -14
-          : move === 'glide'
+          : shift
             ? 18 * sign
             : move === 'step'
-              ? 14 * sign
+              ? (n - 1) * 23
               : 0)
     const y =
       106 +
@@ -34,7 +55,7 @@ export default function Coach({
         ? n * (move === 'squat' ? 22 : 10)
         : move === 'heel'
           ? -9 * n
-          : move === 'glide'
+          : shift
             ? 10
             : 0)
     const shoulder = x + (profile ? n * (lean ? 42 : 18) : 0),
@@ -44,29 +65,32 @@ export default function Coach({
         floor = 177
       if (walk && d === sign) floor -= move === 'easy' ? 12 : 29
       if (move === 'heel') floor -= n * 9
-      if (move === 'step') foot += sign * (d === sign ? 25 : 0)
+      if (move === 'step')
+        foot = 100 + (d === 1 ? (n ? 31 : -15) : n === 2 ? 15 : -31)
       if (single && d * x < 100 * d) {
-        foot = move === 'reach' ? 100 + d * (n ? 54 : 5) : 100 + d * 10
-        floor -= move === 'reach' ? 4 : 20
+        foot = move === 'reach' ? 100 + d * (n ? 54 : -6) : 100 + d * 10
+        floor -= move === 'reach' ? (n ? 0 : 5) : 20
       }
       const hip = x + d * (profile ? 5 : 10)
-      const knee = profile ? foot + 22 * n : (hip + foot) / 2 + d * 6
+      const knee = profile
+        ? foot + (lean ? 5 : 22) * n
+        : (hip + foot) / 2 + d * 6
       return { hip, knee, foot, floor, d }
     })
     return { limbs, x, y, shoulder, top }
   })
-  const tween = (attr: string, a: string, b: string) =>
+  const tween = (attr: string, values: string) =>
     active ? (
       <animate
         attributeName={attr}
-        values={a + ';' + b + ';' + a}
-        dur={walk ? '1.8s' : '4s'}
+        values={values}
+        dur={duration}
         repeatCount="indefinite"
       />
     ) : null
   const pose = (fn: (p: (typeof frames)[number]) => string) => ({
     d: fn(frames[1]),
-    children: tween('d', fn(frames[0]), fn(frames[1])),
+    children: tween('d', frames.map(fn).join(';')),
   })
   return (
     <svg
@@ -113,8 +137,10 @@ export default function Coach({
                 limbs[i].foot +
                 ' ' +
                 limbs[i].floor +
-                'h' +
-                (profile ? 12 : d * 10),
+                'l' +
+                (profile ? 12 : d * 10) +
+                ' ' +
+                (move === 'heel' ? 177 - limbs[i].floor : 0),
             )}
           />
         </g>
@@ -156,10 +182,10 @@ export default function Coach({
           <animateTransform
             attributeName="transform"
             type="translate"
-            values={[...frames, frames[0]]
+            values={frames
               .map((f) => f.shoulder + ' ' + (f.top - 19))
               .join(';')}
-            dur={walk ? '1.8s' : '4s'}
+            dur={duration}
             repeatCount="indefinite"
           />
         )}

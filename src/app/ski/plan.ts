@@ -50,8 +50,8 @@ export const moves = {
     'Stay low and keep your chest quiet.',
   ],
   reach: [
-    'Compass taps',
-    'Balance on one leg. Tap the other foot forward, sideways and back.',
+    'Side taps',
+    'Balance on one leg. Tap the other foot out to the side and bring it back.',
     'Hold a wall and tap close to you.',
     'Keep the standing knee steady. Reach a little farther.',
   ],
@@ -79,6 +79,24 @@ export const moves = {
     'Hold the wall and lift just a little.',
     'Lower slowly without rolling your ankles.',
   ],
+  freeze: [
+    'Turn & freeze',
+    'Shift onto one foot with both feet flat. Pause, then glide across.',
+    'Pretend you are freezing for a photo. Keep both feet down.',
+    'Hold for two breaths. Track your knees over your toes.',
+  ],
+  brace: [
+    'Tall trunk march',
+    'Gently tighten your tummy. Lift one knee at a time without leaning.',
+    'Balance an imaginary snowball on your head. Take tiny steps.',
+    'Exhale on each lift. Keep your ribs over your hips.',
+  ],
+  hold: [
+    'Chairlift hover',
+    'Sit back into a small squat. Pause for two counts and stand.',
+    'Pretend to sit on a high chair. Take breaks whenever you like.',
+    'Keep your heels heavy and knees lined up over your toes.',
+  ],
   easy: [
     'Finish glide',
     'Walk slowly in place. Relax your shoulders and breathe easily.',
@@ -87,15 +105,52 @@ export const moves = {
   ],
 }
 export type Move = keyof typeof moves
-const circuits: Record<string, Move[]> = {
-  Stance: ['squat', 'glide', 'heel', 'hinge', 'balance'],
-  Balance: ['balance', 'glide', 'reach', 'ankle', 'heel'],
-  Turns: ['step', 'squat', 'reach', 'glide', 'hinge'],
-  Mobility: ['ankle', 'heel', 'march', 'hinge', 'glide'],
-  Endurance: ['squat', 'step', 'balance', 'glide', 'heel'],
+// Sunday introduces a skill. Monday stays easy. Tuesday links skills.
+// Wednesday unloads the legs before Thursday endurance or follows the lesson plan.
+const skills: Move[][] = [
+  ['squat', 'glide', 'heel', 'hinge', 'balance'],
+  ['ankle', 'balance', 'heel', 'reach', 'brace'],
+  ['step', 'glide', 'reach', 'brace', 'freeze'],
+  ['squat', 'balance', 'hold', 'hinge', 'reach'],
+  ['glide', 'step', 'freeze', 'brace', 'squat'],
+  ['hold', 'step', 'brace', 'glide', 'heel'],
+  ['squat', 'reach', 'freeze', 'brace', 'step'],
+  ['ankle', 'glide', 'hinge', 'balance', 'march'],
+]
+export const missions = [
+  'Can you bend and rise without lifting your heels?',
+  'Pick a spot ahead. Can you keep your hips level?',
+  'Leave two tracks in the snow. Keep your feet parallel.',
+  'Watch your knees follow your middle toes.',
+  'Imagine three wide gates. Glide smoothly between them.',
+  'Keep a pace where you can still chat.',
+  'Make your last turn as quiet as your first.',
+  'Move gently and finish with energy to spare.',
+]
+function circuit(name: string, week: number): Move[] {
+  switch (name) {
+    case 'Stance':
+      return skills[week]
+    case 'Balance':
+      return week < 2 || week === 7
+        ? ['balance', 'glide', 'march', 'ankle', 'heel']
+        : ['reach', 'brace', 'heel', 'balance', 'ankle']
+    case 'Turns':
+      return week < 2 || week === 7
+        ? ['step', 'glide', 'balance', 'hinge', 'march']
+        : ['step', 'freeze', week < 4 ? 'squat' : 'brace', 'reach', 'glide']
+    case 'Mobility':
+      return ['ankle', 'heel', 'march', 'hinge', 'glide']
+    case 'Endurance':
+      return ['squat', 'step', 'brace', 'glide', week < 2 ? 'heel' : 'hold']
+    default:
+      return []
+  }
 }
 // Offsets from Jan 3 for the four Wednesday lessons in February.
-const simulatorDays = new Set([3, 10, 17, 24].map((d) => (Date.UTC(2027, 1, d) - start) / DAY))
+const simulatorDays = new Set(
+  [3, 10, 17, 24].map((d) => (Date.UTC(2027, 1, d) - start) / DAY),
+)
 
 export function session(i: number) {
   const d = i % 7
@@ -126,9 +181,15 @@ export type Interval = {
 }
 export function routine(i: number, mode: Mode): Interval[] {
   const name = session(i)
-  if (!circuits[name]) return []
+
   const week = Math.floor(i / 7)
-  const light = name === 'Mobility' || name === 'Balance' || week === 7
+  const drills = circuit(name, week)
+  if (!drills.length) return []
+  const light =
+    (name === 'Turns' && week >= 4) ||
+    name === 'Mobility' ||
+    name === 'Balance' ||
+    week === 7
   const work = (
     mode === 'Dad'
       ? [30, 35, 35, 40, 40, 40, 45, 30]
@@ -140,7 +201,7 @@ export function routine(i: number, mode: Mode): Interval[] {
     { move: 'step', seconds: 30 },
   ]
   for (let round = 0; round < 2; round++) {
-    for (const move of circuits[name]) {
+    for (const move of drills) {
       const seconds = light ? Math.min(work, 25) : work
       if (move === 'balance' || move === 'reach') {
         sequence.push(
@@ -148,7 +209,7 @@ export function routine(i: number, mode: Mode): Interval[] {
           { move, seconds: Math.floor(seconds / 2), side: 'Stand on right' },
         )
       } else sequence.push({ move, seconds })
-      sequence.push({ move, seconds: light ? 15 : 20, rest: true })
+      sequence.push({ move, seconds: Math.max(20, 42 - seconds), rest: true })
     }
   }
   sequence.push({ move: 'easy', seconds: 60 })

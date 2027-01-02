@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react'
 import Coach from './Coach'
-import { moves, routine, type Mode } from './plan'
+import { moves, routine, type Interval, type Mode } from './plan'
 import ui from './ski.module.css'
 
 export default function Player({
@@ -15,7 +15,10 @@ export default function Player({
   leave: () => void
   finish: () => void
 }) {
-  const list = useMemo(() => routine(day, mode), [day, mode])
+  const list = useMemo<Interval[]>(
+    () => [{ move: 'march', seconds: 10 }, ...routine(day, mode)],
+    [day, mode],
+  )
   const [index, setIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [running, setRunning] = useState(true)
@@ -25,11 +28,33 @@ export default function Player({
   const item = list[index],
     next = list[index + 1]
   const [title, technique, junior, dad] = moves[item.move]
-  const intro = item.rest
-    ? 'Rest. Next, ' + moves[next.move][0]
-    : title + '. ' + (item.side ? item.side + '. ' : '') + technique
+  const preparing = index === 0
+  const demo = item.rest || preparing ? next : item
+  const total = list.reduce((sum, step) => sum + step.seconds, 0)
+  const played = list
+    .slice(0, index)
+    .reduce((sum, step) => sum + step.seconds, elapsed)
+  const remaining = total - played
+  const variation =
+    mode === 'Dad'
+      ? dad
+      : mode === 'Junior'
+        ? junior
+        : 'Shahar, ' + junior + ' Dad, ' + dad
+  const intro = preparing
+    ? 'Get ready for a gentle march. Clear some space. Stop if anything hurts.'
+    : item.rest
+      ? 'Rest. Next, ' + moves[next.move][0] + '. ' + moves[next.move][1]
+      : title +
+        '. ' +
+        (item.side ? item.side + '. ' : '') +
+        technique +
+        (item.seconds >= 20 ? ' ' + variation : '')
 
   useEffect(() => {
+    try {
+      setAudio(localStorage.getItem('ski-voice') === 'on')
+    } catch {}
     setCanSpeak(
       'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
     )
@@ -73,22 +98,41 @@ export default function Player({
           <X />
         </button>
         <b>
-          {mode} · {index + 1} / {list.length}
+          {mode === 'Junior' ? 'Shahar' : mode} · {Math.floor(remaining / 60)}:
+          {String(remaining % 60).padStart(2, '0')} left
         </b>
         <button
           disabled={!canSpeak}
           aria-label="Voice cues"
           aria-pressed={audio}
-          onClick={() => setAudio(!audio)}
+          onClick={() => {
+            setAudio(!audio)
+            try {
+              localStorage.setItem('ski-voice', audio ? 'off' : 'on')
+            } catch {}
+          }}
         >
           {audio ? <Volume2 /> : <VolumeX />}
         </button>
       </div>
-      <progress max={list.length} value={index + elapsed / item.seconds} />
+      <progress aria-label="Workout progress" max={total} value={played} />
+      <div className={ui.strip}>
+        <span>
+          {item.rest || preparing ? 'Next · ' : ''}
+          {moves[demo.move][0]}
+        </span>
+        <span>
+          {demo.side ||
+            (['hinge', 'ankle', 'squat', 'hold'].includes(demo.move)
+              ? 'Side view'
+              : 'Mirror me')}
+        </span>
+      </div>
       <div className={ui.stage}>
         <Coach
-          move={item.rest ? 'easy' : item.move}
-          side={item.side}
+          key={demo.move + (demo.side || '')}
+          move={demo.move}
+          side={demo.side}
           active={running && motion}
         />
         <div className={ui.clock}>
@@ -98,20 +142,36 @@ export default function Player({
       </div>
       <div aria-live="polite">
         <span className={ui.label}>
-          {item.rest
-            ? 'Catch your breath'
-            : item.side ||
-              (index < 3 ? 'Warm-up' : next ? 'Practice' : 'Cool down')}
+          {preparing
+            ? 'Clear a space near a wall'
+            : item.rest
+              ? 'Catch your breath'
+              : item.side ||
+                (index < 4
+                  ? 'Warm-up'
+                  : next
+                    ? 'Round ' +
+                      (list.slice(0, index).filter((i) => i.rest).length < 5
+                        ? 1
+                        : 2) +
+                      ' of 2'
+                    : 'Cool down')}
         </span>
-        <h1>{item.rest ? 'Rest' : title}</h1>
-        <p>{item.rest ? 'Breathe slowly and loosen your legs.' : technique}</p>
-        {!item.rest && mode !== 'Dad' && (
+        <h1>{preparing ? 'Get ready' : item.rest ? 'Rest' : title}</h1>
+        <p>
+          {preparing
+            ? 'Start gently. Stop if anything hurts.'
+            : item.rest
+              ? 'Shake out your legs. Watch the next move.'
+              : technique}
+        </p>
+        {!preparing && !item.rest && mode !== 'Dad' && (
           <p>
-            <strong>Junior · </strong>
+            <strong>Shahar · </strong>
             {junior}
           </p>
         )}
-        {!item.rest && mode !== 'Junior' && (
+        {!preparing && !item.rest && mode !== 'Junior' && (
           <p>
             <strong>Dad · </strong>
             {dad}
@@ -142,8 +202,21 @@ export default function Player({
           ? 'Up next · ' +
             (next.rest ? 'Rest' : moves[next.move][0] + ' ' + (next.side || ''))
           : 'Last interval'}{' '}
-        · {mode === 'Dad' ? 'Keep breathing' : 'Stay near an adult'}
+        · {mode === 'Dad' ? 'Keep breathing' : 'Stay near an adult'} · Stop for
+        pain
       </small>
+      {!running && (
+        <button
+          style={{ margin: '12px auto' }}
+          onClick={() => {
+            setIndex(0)
+            setElapsed(0)
+            setRunning(true)
+          }}
+        >
+          Restart workout
+        </button>
+      )}
     </section>
   )
 }

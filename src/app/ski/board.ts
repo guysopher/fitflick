@@ -73,12 +73,16 @@ export function useBoard(signedIn: boolean, loading: boolean) {
     const visible = () => {
       if (!document.hidden) refresh()
     }
+    document.addEventListener('visibilitychange', visible)
+    window.addEventListener('online', visible)
     window.addEventListener('focus', visible)
     window.addEventListener('storage', visible)
     const timer = setInterval(visible, 60000)
     return () => {
       revisionRef.current++
       clearInterval(timer)
+      document.removeEventListener('visibilitychange', visible)
+      window.removeEventListener('online', visible)
       window.removeEventListener('focus', visible)
       window.removeEventListener('storage', visible)
     }

@@ -17,6 +17,7 @@ import {
   days,
   dayDate,
   departure,
+  missions,
   modes,
   moves,
   progress,
@@ -28,6 +29,7 @@ import {
   type Mode,
 } from './plan'
 import { useBoard } from './board'
+import Coach from './Coach'
 import Player from './Player'
 import Alps from './Alps'
 import ui from './ski.module.css'
@@ -49,9 +51,11 @@ function Challenge({ status }: { status: string }) {
   const [day, select] = useState(0)
   const [mode, setMode] = useState<Mode>('Together')
   const [view, setView] = useState<'home' | 'play' | 'review' | 'saved'>('home')
+  const [animate, setAnimate] = useState(false)
   const [team, setTeam] = useState(false)
   const finish = useCallback(() => setView('review'), [])
   useEffect(() => {
+    setAnimate(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     select(initial(today()))
     setNow(today())
     const tick = setInterval(() => setNow(today()), 30000)
@@ -59,6 +63,7 @@ function Challenge({ status }: { status: string }) {
   }, [])
   const week = Math.floor(day / 7)
   const [theme, goal, badge] = weeks[week]
+  const name = mode === 'Junior' ? 'Shahar' : mode
   const stats = progress(board.marks, mode)
   const totals = riders.map((r) => progress(board.marks, r))
   const score = totals[0].count + totals[1].count
@@ -69,7 +74,10 @@ function Challenge({ status }: { status: string }) {
   const length = Math.ceil(list.reduce((s, a) => s + a.seconds, 0) / 60)
   const future = now === undefined || day > now
   const complete = stats.done(day)
-  const home = () => setView('home')
+  const home = () => {
+    setView('home')
+    window.scrollTo(0, 0)
+  }
   function choose(i: number) {
     select(i)
     setTeam(false)
@@ -88,11 +96,15 @@ function Challenge({ status }: { status: string }) {
           <section className={ui.player}>
             <Alps score={score} />
             <span className={ui.label}>
-              {dateLabel(day)} · {mode}
+              {dateLabel(day)} · {name}
             </span>
             <h1>
               {view === 'saved'
-                ? 'Tracks logged!'
+                ? score === 80
+                  ? 'Summit reached!'
+                  : mode === 'Together'
+                    ? 'Two tracks, one team!'
+                    : 'Nice work, ' + name + '!'
                 : future
                   ? 'Preview complete'
                   : complete
@@ -194,7 +206,7 @@ function Challenge({ status }: { status: string }) {
             {error}
             <section className={ui.hero}>
               <div>
-                <span className={ui.label}>Ski challenge · 2027</span>
+                <span className={ui.label}>Dad + Shahar / March 2027</span>
                 <h1>Road to Austria</h1>
                 <p>
                   {now === undefined
@@ -202,13 +214,38 @@ function Challenge({ status }: { status: string }) {
                     : now < departure
                       ? departure - now + ' days to takeoff'
                       : 'Trip week & beyond'}{' '}
-                  · {score}/80 team sessions
+                  · Fly 3 Mar · Ski 4 Mar
                 </p>
               </div>
               <div className={ui.art}>
                 <Alps score={score} />
               </div>
             </section>
+            <div className={ui.trail}>
+              <div className={ui.row}>
+                <b>{score === 80 ? '🏔 Summit reached!' : 'Family climb'}</b>
+                <span>{score} / 80 sessions</span>
+              </div>
+              <div className={ui.track} aria-hidden="true">
+                {weeks.map(([title], i) => (
+                  <span key={title}>
+                    <i
+                      style={{
+                        width:
+                          Math.min(100, Math.max(0, score * 10 - i * 100)) +
+                          '%',
+                      }}
+                    />
+                  </span>
+                ))}
+              </div>
+              <small>
+                {score === 80
+                  ? 'All eight stops reached'
+                  : 10 - (score % 10) + ' to the next stop'}{' '}
+                · {progress(board.marks, 'Together').count} days both trained
+              </small>
+            </div>
             <div className={ui.modes} aria-label="Choose a rider">
               {modes.map((r, i) => (
                 <button
@@ -216,7 +253,7 @@ function Challenge({ status }: { status: string }) {
                   aria-pressed={r === mode}
                   onClick={() => setMode(r)}
                 >
-                  {r}
+                  {r === 'Junior' ? 'Shahar' : r}
                   <small>
                     {(totals[i] || progress(board.marks, 'Together')).count} /
                     40
@@ -225,6 +262,119 @@ function Challenge({ status }: { status: string }) {
               ))}
             </div>
             <div className={ui.grid}>
+              <section className={ui.box}>
+                <span className={ui.label}>
+                  {day === now ? 'Today' : dateLabel(day)} · {name}{' '}
+                  {complete ? ' · Completed' : future ? ' · Preview' : ''}
+                </span>
+                <h2 className={ui.session}>
+                  {off
+                    ? 'Rest & reset'
+                    : lesson
+                      ? 'Skimulator'
+                      : title === 'Stance'
+                        ? theme
+                        : title === 'Turns'
+                          ? 'Slalom practice'
+                          : title === 'Balance'
+                            ? 'Steady feet'
+                            : title === 'Mobility'
+                              ? 'Easy mobility'
+                              : 'Ski endurance'}
+                </h2>
+                {off ? (
+                  <p>
+                    Take a rest day or go for an easy walk. No points to catch
+                    up on.
+                  </p>
+                ) : lesson ? (
+                  <p>
+                    Your 17:00 lesson (Israel time) replaces today’s workout.
+                    Tomorrow is a light mobility day.
+                  </p>
+                ) : (
+                  <>
+                    <div
+                      className={ui.row}
+                      style={{ justifyContent: 'flex-start' }}
+                    >
+                      <Clock size={17} /> {length} min · 2 rounds · No jumps
+                    </div>
+                    <p className={ui.mission}>
+                      {title === 'Mobility'
+                        ? 'Loosen up slowly. Stay in a comfortable range.'
+                        : title === 'Balance'
+                          ? 'Find a steady spot to look at. Use the wall for support.'
+                          : title === 'Turns'
+                            ? 'Glide from foot to foot without twisting your knees.'
+                            : missions[week]}
+                    </p>
+                    <small>
+                      Dry land · Clear a flat space near a wall. Start gently.
+                      Keep knees in line with toes and stop if anything hurts.
+                      Shahar trains with an adult nearby.{' '}
+                      {mode === 'Together'
+                        ? 'Together follows Shahar’s pace.'
+                        : ''}
+                    </small>
+                  </>
+                )}
+                {!off && !(lesson && (future || complete)) && (
+                  <button
+                    className={ui.primary}
+                    onClick={() => {
+                      setView(lesson ? 'review' : 'play')
+                      window.scrollTo(0, 0)
+                    }}
+                  >
+                    <Play size={19} fill="currentColor" />
+                    {lesson
+                      ? 'Log lesson'
+                      : future
+                        ? 'Preview workout'
+                        : complete
+                          ? 'Practice again'
+                          : 'Start workout'}
+                  </button>
+                )}
+                {!off && !lesson && !future && !complete && (
+                  <button onClick={finish}>Already trained? Log it</button>
+                )}
+                {!!list.length && (
+                  <details className={ui.details} key={day}>
+                    <summary>Explore the moves</summary>
+                    <small>2 min warm-up · Two rounds · 1 min cool-down</small>
+                    {Array.from(
+                      new Set(list.slice(3, -1).map((item) => item.move)),
+                    ).map((move) => (
+                      <details className={ui.drill} key={move}>
+                        <summary>{moves[move][0]}</summary>
+                        <Coach
+                          move={move}
+                          side="Stand on left"
+                          active={animate}
+                        />
+                        <p>{moves[move][1]}</p>
+                        {(move === 'balance' || move === 'reach') && (
+                          <small>Mirror the coach, then switch legs.</small>
+                        )}
+                        {mode !== 'Dad' && (
+                          <p>
+                            <b>Shahar · </b>
+                            {moves[move][2]}
+                          </p>
+                        )}
+                        {mode !== 'Junior' && (
+                          <p>
+                            <b>Dad · </b>
+                            {moves[move][3]}
+                          </p>
+                        )}
+                      </details>
+                    ))}
+                  </details>
+                )}
+              </section>
               <section className={ui.box}>
                 <div className={ui.row}>
                   <button
@@ -308,73 +458,6 @@ function Challenge({ status }: { status: string }) {
                     Return to{' '}
                     {now < 0 ? 'start' : now > 55 ? 'last week' : 'today'}
                   </button>
-                )}
-              </section>
-              <section className={ui.box}>
-                <span className={ui.label}>
-                  {dateLabel(day)} · {mode}{' '}
-                  {complete ? ' · Completed' : future ? ' · Preview' : ''}
-                </span>
-                <h2 className={ui.session}>
-                  {off
-                    ? 'Rest & reset'
-                    : lesson
-                      ? 'Skimulator'
-                      : 'Ski ' + title.toLowerCase()}
-                </h2>
-                {off ? (
-                  <p>
-                    Take a rest day or go for an easy walk. No points to catch
-                    up on.
-                  </p>
-                ) : lesson ? (
-                  <p>
-                    Your 17:00 lesson (Israel time) replaces today’s workout.
-                    Tomorrow is a light mobility day.
-                  </p>
-                ) : (
-                  <>
-                    <div
-                      className={ui.row}
-                      style={{ justifyContent: 'flex-start' }}
-                    >
-                      <Clock size={17} /> {length} min · 2 rounds · No jumps
-                    </div>
-                    <p>
-                      {Array.from(
-                        new Set(list.slice(3, -1).map((i) => moves[i.move][0])),
-                      ).join('  ·  ')}
-                    </p>
-                    <small>
-                      Dry land · Clear a flat space near a wall. Start gently.
-                      Keep knees in line with toes and stop if anything hurts.
-                      Junior trains with an adult nearby.{' '}
-                      {mode === 'Together'
-                        ? 'Together uses Junior timing.'
-                        : ''}
-                    </small>
-                  </>
-                )}
-                {!off && !(lesson && (future || complete)) && (
-                  <button
-                    className={ui.primary}
-                    onClick={() => {
-                      setView(lesson ? 'review' : 'play')
-                      window.scrollTo(0, 0)
-                    }}
-                  >
-                    <Play size={19} fill="currentColor" />
-                    {lesson
-                      ? 'Log lesson'
-                      : future
-                        ? 'Preview workout'
-                        : complete
-                          ? 'Practice again'
-                          : 'Start workout'}
-                  </button>
-                )}
-                {!off && !lesson && !future && !complete && (
-                  <button onClick={finish}>Already trained? Log it</button>
                 )}
               </section>
             </div>
